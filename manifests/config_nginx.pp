@@ -28,7 +28,7 @@ class graphite::config_nginx inherits graphite::params {
   }
 
   # Remove default config file, but only when it makes sense
-  case $::osfamily {
+  case $facts['os']['family'] {
     'Debian': {
 
       # Ensure that some directories exist first. This is normally handled by the

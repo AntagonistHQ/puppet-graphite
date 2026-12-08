@@ -41,15 +41,15 @@ class graphite::params {
 
   # variables to workaround unusual graphite install target:
   # https://github.com/graphite-project/carbon/issues/86
-  $pyver              = $::osfamily ? {
-    'RedHat' => $::operatingsystemrelease ? {
+  $pyver              = $facts['os']['family'] ? {
+    'RedHat' => $facts['os']['release']['full'] ? {
       /^6/    => '2.6',
       default => '3.8',
     },
     default  => '3.8',
   }
   $python_binary         = "python${pyver}"
-  case $::osfamily {
+  case $facts['os']['family'] {
     'Debian': {
       $python_pip_pkg            = 'python-pip'
       $apache_dir                = '/etc/apache2'
@@ -82,17 +82,17 @@ class graphite::params {
       ]
       $graphitepkgs = union($common_os_pkgs, ['python-cairo',])
 
-      if $::operatingsystem == 'Ubuntu' {
-        $apache_24 = versioncmp($::lsbdistrelease, '12.04') ? {
+      if $facts['os']['name'] == 'Ubuntu' {
+        $apache_24 = versioncmp($facts.dig('os', 'distro', 'release', 'full'), '12.04') ? {
           -1      => false,
           default =>  true
         }
-        $service_provider = versioncmp($::lsbdistrelease, '15.10') ? {
+        $service_provider = versioncmp($facts.dig('os', 'distro', 'release', 'full'), '15.10') ? {
           -1      => 'debian',
           default => 'systemd'
         }
 
-        if versioncmp($::lsbdistrelease, '16.04') >= 0 {
+        if versioncmp($facts.dig('os', 'distro', 'release', 'full'), '16.04') >= 0 {
           $libpath                   = "/usr/local/lib/python${pyver}/dist-packages"
           $extra_pip_install_options = [{'--no-binary' => ':all:'}]
         } else {
@@ -101,15 +101,15 @@ class graphite::params {
         }
       }
 
-      if $::operatingsystem == 'Debian' {
-        if versioncmp($::lsbdistrelease, '8.0') == -1 {
+      if $facts['os']['name'] == 'Debian' {
+        if versioncmp($facts.dig('os', 'distro', 'release', 'full'), '8.0') == -1 {
           $service_provider = 'debian'
           $apache_24        = false
         } else {
           $service_provider = 'systemd'
           $apache_24        = true
         }
-        if versioncmp($::lsbdistrelease, '10') == -1 {
+        if versioncmp($facts.dig('os', 'distro', 'release', 'full'), '10') == -1 {
           $libpath                   = "/usr/lib/python${pyver}/dist-packages"
           $extra_pip_install_options = undef
         } else {
@@ -135,7 +135,7 @@ class graphite::params {
       $nginx_web_group  = 'nginx'
       $nginx_web_user   = 'nginx'
 
-      if $::operatingsystem =~ /^[Aa]mazon$/ or $facts['os']['release']['major'] == '8' {
+      if $facts['os']['name'] =~ /^[Aa]mazon$/ or $facts['os']['release']['major'] == '8' {
         $_pyver          = regsubst($pyver, '\.', '')
         $python          = "python${_pyver}"
         $apache_wsgi_pkg = "mod_wsgi-${python}"
@@ -146,8 +146,8 @@ class graphite::params {
         $pyopenssl       = 'pyOpenSSL'
         $apache_wsgi_pkg = 'mod_wsgi'
         $pytz            = 'python-tzlocal'
-        $python_pip_pkg  = $::osfamily ? {
-          'RedHat'  => $::operatingsystemrelease ? {
+        $python_pip_pkg  = $facts['os']['family'] ? {
+          'RedHat'  => $facts['os']['release']['full'] ? {
             /^7/    => 'python2-pip',
             default => 'python-pip'
           },
@@ -163,7 +163,7 @@ class graphite::params {
       ]
 
       # see https://github.com/graphite-project/carbon/issues/86
-      case $::operatingsystemrelease {
+      case $facts['os']['release']['full'] {
         /^6\.\d+$/: {
           $apache_24        = false
           $graphitepkgs     = union($common_os_pkgs,['python-sqlite2', 'bitmap-fonts-compat', 'bitmap', 'pycairo','python-crypto'])
@@ -190,7 +190,7 @@ class graphite::params {
         }
 
         default: {
-          fail("Unsupported RedHat release: '${::operatingsystemrelease}'")
+          fail("Unsupported RedHat release: '${facts['os']['release']['full']}'")
         }
       }
 
@@ -200,7 +200,7 @@ class graphite::params {
     }
 
     default: {
-      fail("unsupported os, ${::operatingsystem}.")
+      fail("unsupported os, ${facts['os']['name']}.")
     }
   }
 

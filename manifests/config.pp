@@ -16,7 +16,7 @@ class graphite::config inherits graphite::params {
   #            python-django-tagging, python-simplejson
   # optional:  python-ldap, python-memcache, memcached, python-sqlite
 
-  if ($::osfamily == 'RedHat' and $::operatingsystemrelease =~ /^7\.\d+/) or ($::graphite::gr_service_provider == 'systemd') {
+  if ($facts['os']['family'] == 'RedHat' and $facts['os']['release']['major'] == '7') or ($::graphite::gr_service_provider == 'systemd') {
     $initscript_notify = [Exec['graphite-reload-systemd'],]
 
     exec { 'graphite-reload-systemd':
@@ -324,7 +324,7 @@ class graphite::config inherits graphite::params {
 
     file { '/etc/init.d/carbon-cache':
       ensure  => file,
-      content => template("graphite/etc/init.d/${::osfamily}/carbon-cache.erb"),
+      content => template("graphite/etc/init.d/${facts['os']['family']}/carbon-cache.erb"),
       mode    => '0750',
       require => File[$carbon_conf_file],
       notify  => $initscript_notify,
@@ -343,7 +343,7 @@ class graphite::config inherits graphite::params {
 
     file { '/etc/init.d/carbon-relay':
       ensure  => file,
-      content => template("graphite/etc/init.d/${::osfamily}/carbon-relay.erb"),
+      content => template("graphite/etc/init.d/${facts['os']['family']}/carbon-relay.erb"),
       mode    => '0750',
       require => File[$carbon_conf_file],
       notify  => $initscript_notify,
@@ -362,7 +362,7 @@ class graphite::config inherits graphite::params {
 
     file { '/etc/init.d/carbon-aggregator':
       ensure  => file,
-      content => template("graphite/etc/init.d/${::osfamily}/carbon-aggregator.erb"),
+      content => template("graphite/etc/init.d/${facts['os']['family']}/carbon-aggregator.erb"),
       mode    => '0750',
       require => File[$carbon_conf_file],
       notify  => $initscript_notify,

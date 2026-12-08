@@ -10,7 +10,7 @@
 class graphite::config_gunicorn inherits graphite::params {
   Exec { path => '/bin:/usr/bin:/usr/sbin' }
 
-  case $::osfamily {
+  case $facts['os']['family'] {
 
     'Debian': {
       $package_name = 'gunicorn'
@@ -49,7 +49,7 @@ class graphite::config_gunicorn inherits graphite::params {
     }
 
     default: {
-      fail("wsgi/gunicorn-based graphite is not supported on ${::operatingsystem} (only supported on Debian & RedHat)")
+      fail("wsgi/gunicorn-based graphite is not supported on ${facts['os']['name']} (only supported on Debian & RedHat)")
     }
 
   }

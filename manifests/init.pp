@@ -629,7 +629,7 @@ class graphite (
   $gr_web_server                          = 'apache',
   Integer $gr_web_server_port             = 80,
   Integer $gr_web_server_port_https       = 443,
-  $gr_web_servername                      = $::fqdn,
+  $gr_web_servername                      = $facts['networking']['fqdn'],
   $gr_web_group                           = undef,
   $gr_web_user                            = undef,
   Boolean $gr_web_cors_allow_from_all     = false,

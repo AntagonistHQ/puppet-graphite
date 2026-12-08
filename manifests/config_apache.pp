@@ -23,7 +23,7 @@ class graphite::config_apache inherits graphite::params {
       require => Package[$::graphite::params::apache_pkg]
   }
 
-  case $::osfamily {
+  case $facts['os']['family'] {
     'Debian': {
       # mod_header is disabled on Ubuntu by default,
       # but we need it for CORS headers
@@ -57,7 +57,7 @@ class graphite::config_apache inherits graphite::params {
     }
 
     default: {
-      fail("Module graphite is not supported on ${::operatingsystem}")
+      fail("Module graphite is not supported on ${facts['os']['name']}")
     }
   }
 
@@ -132,7 +132,7 @@ class graphite::config_apache inherits graphite::params {
       notify  => Service[$::graphite::params::apache_service_name];
   }
 
-  case $::osfamily {
+  case $facts['os']['family'] {
     'Debian': {
       file { "/etc/apache2/sites-enabled/${::graphite::gr_apache_conf_prefix}graphite.conf":
         ensure  => link,

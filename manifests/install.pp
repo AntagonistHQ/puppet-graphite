@@ -12,9 +12,9 @@ class graphite::install inherits graphite::params {
     fail("Use of private class ${name} by ${caller_module_name}")
   }
 
-  if $::graphite::gr_pip_install and $::osfamily == 'RedHat' {
-    if ($::operatingsystemrelease !~ '^[6-8]\.\d+|^20\d{2}.\d{2}') {
-      fail("Unsupported RedHat release: '${::operatingsystemrelease}'")
+  if $::graphite::gr_pip_install and $facts['os']['family'] == 'RedHat' {
+    if $facts['os']['release']['major'] !~ /^([6-8]|20\d{2})$/ {
+      fail("Unsupported RedHat release: '${facts['os']['release']['full']}'")
     }
   }
 
